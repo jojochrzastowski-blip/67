@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wer wird Weihnachtsmillionär?</title>
+<style>
+:root{--gold:#ffd978;--cream:#fff8e9;--red:#9f1830;--green:#123d32;--deep:#071d20}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--cream);font-family:Georgia,'Times New Roman',serif;background:radial-gradient(ellipse at top,#245b49 0,#123d32 42%,#071d20 100%);overflow-x:hidden}
+body:before{pointer-events:none;content:'❄  ✦  ❄     ✧       ❄       ✦    ❄';position:fixed;inset:0;pointer-events:none;color:#ffffff20;font:32px/2.4 sans-serif;letter-spacing:18px;white-space:normal;word-spacing:25px;z-index:0}
+main{position:relative;z-index:1;width:min(760px,94vw);margin:28px auto;padding:26px 22px 30px;border:1px solid #e8c66c88;border-radius:24px;background:linear-gradient(145deg,#102f2beF,#071b20f2);box-shadow:0 20px 70px #0008;text-align:center}
+.kicker{color:var(--gold);letter-spacing:4px;text-transform:uppercase;font:12px Arial,sans-serif}.tree{font-size:42px;margin:6px}.title{font-size:clamp(30px,7vw,48px);line-height:1.04;margin:8px 0;color:#fff4d5;text-shadow:0 3px 0 #74202a}.subtitle{color:#d7e8d9;font:15px/1.5 Arial,sans-serif;margin:12px auto 20px;max-width:520px}
+.panel{background:#ffffff0b;border:1px solid #ffffff25;border-radius:18px;padding:20px;margin-top:18px}label{display:block;text-align:left;font:13px Arial,sans-serif;color:var(--gold);margin:12px 0 6px}input{display:block;position:relative;z-index:2;touch-action:manipulation;user-select:text;-webkit-user-select:text;pointer-events:auto;width:100%;padding:14px;border:1px solid #d6bd75;border-radius:10px;background:#fff9e9;color:#182a24;font-size:17px}button{position:relative;z-index:2;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:0;border-radius:12px;padding:13px 20px;font:bold 16px Arial,sans-serif;cursor:pointer;transition:.15s}button:hover{transform:translateY(-2px);filter:brightness(1.08)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}.primary{background:linear-gradient(135deg,#ffe49b,#d9a83e);color:#39260a;margin-top:18px}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.answer{background:#173f39;color:#fff5df;border:1px solid #d7bd75;text-align:left;min-height:58px}.answer span{color:var(--gold);margin-right:8px}.answer.correct{background:#17633e;border-color:#8de0a7}.answer.wrong{background:#842b38;border-color:#ff9e9e}
+.topline{display:flex;justify-content:space-between;gap:10px;align-items:center;font:13px Arial,sans-serif;color:#e9dfc5;flex-wrap:wrap}.lives{color:#ff8792;font-size:20px;letter-spacing:3px}.ladder{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:15px 0}.step{padding:7px 11px;border:1px solid #b89b55;border-radius:30px;color:#d9c99d;font:13px Arial,sans-serif}.step.active{background:#f5d477;color:#34240c;font-weight:bold}.question{font-size:clamp(21px,5vw,29px);line-height:1.25;margin:24px 0 8px}.feedback{min-height:25px;color:var(--gold);font:15px Arial,sans-serif;margin-top:14px}.hidden{display:none!important}.jackpot{font-size:clamp(32px,8vw,54px);color:var(--gold);margin:15px}.code{background:#fff8e9;color:#18342b;border:2px dashed #d2a84e;border-radius:12px;padding:16px;font:bold 23px/1.4 monospace;letter-spacing:2px;word-break:break-all;margin:18px auto;max-width:440px}.small{font:12px/1.5 Arial,sans-serif;color:#c7d7cc}.footer{margin-top:22px;color:#b9cbbd;font:11px Arial,sans-serif}
+@media(max-width:520px){main{margin:12px auto;padding:22px 14px}.answers{grid-template-columns:1fr}.answer{text-align:left}.panel{padding:16px}}
+</style>
+</head>
+<body><main>
+<div class="kicker">✨ Das große Weihnachts-Special ✨</div><div class="tree">🎄</div>
+<h1 class="title">Wer wird<br>Weihnachtsmillionär?</h1>
+<p class="subtitle">Fünf Fragen. Drei Leben. Ein weihnachtlicher Jackpot.<br>Schaffst du es bis zur 15-Euro-Frage?</p>
+<section id="start" class="panel">
+<h2>Willkommen zur Weihnachtsshow! 🎅</h2><p class="subtitle">Bevor es losgeht, verrate uns deinen Namen und dein Alter.</p>
+<label for="player">Dein Name</label><input id="player" maxlength="30" placeholder="Wie heißt du?" autocomplete="name">
+<label for="age">Wie alt bist du?</label><input id="age" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="Dein Alter" autocomplete="off">
+<button type="button" class="primary" id="startBtn">🎁 Spiel starten</button>
+<p id="startError" class="feedback"></p>
+</section>
+<section id="game" class="panel hidden">
+<div class="topline"><span id="welcome"></span><span class="lives" id="lives">❤️ ❤️ ❤️</span></div>
+<div class="ladder" id="ladder"></div>
+<div class="topline"><span id="qcount">Frage 1 von 5</span><strong id="value">1 €</strong></div>
+<h2 class="question" id="question"></h2>
+<div class="answers" id="answers"></div><div class="feedback" id="feedback" aria-live="polite"></div>
+<button type="button" class="primary hidden" id="nextBtn">Weiter zur nächsten Frage ➜</button>
+</section>
+<section id="end" class="panel hidden">
+<div class="tree">🎄🎁🎄</div><h2 id="endTitle">Geschafft!</h2><p class="subtitle" id="endText"></p>
+<div id="prizeArea" class="hidden"><div class="jackpot">15 € JACKPOT!</div><p>Du hast dir dein Weihnachtsgeschenk erspielt:</p><div class="code" id="giftCode">XD5F3PVMLG7WZFWR</div><p class="small">Dein Apple-Gutschein im Wert von 15 €.<br>Bitte bewahre diesen Code gut auf und löse ihn nur auf deinem eigenen Apple Account ein.</p><button type="button" class="primary" id="copyBtn">Code kopieren</button><div class="feedback" id="copyFeedback"></div></div>
+<button type="button" class="primary" id="againBtn">Nochmal spielen</button>
+</section>
+<div class="footer">Eine kleine Weihnachtsüberraschung mit Liebe gemacht ❤️</div>
+</main>
+<script>
+"use strict";
+const sets = {
+ child: [
+  ['Wie viele Türchen hat ein klassischer Adventskalender?',['12','20','24','31'],2],
+  ['Welches Tier zieht in vielen Weihnachtsgeschichten den Schlitten?',['Rentiere','Pinguine','Löwen','Delfine'],0],
+  ['Wie heißt die Zeit vor Weihnachten?',['Sommerzeit','Adventszeit','Erntezeit','Ferienzeit'],1],
+  ['Welche Farbe hat die Nase von Rudolph?',['Blau','Grün','Rot','Gelb'],2],
+  ['In welchem Land steht der berühmte Weihnachtsmann-Ort Rovaniemi?',['Italien','Finnland','Spanien','Kanada'],1]
+ ],
+ adult: [
+  ['Wie viele Türchen hat ein klassischer Adventskalender?',['12','20','24','31'],2],
+  ['In welcher Stadt wurde das Lied „Stille Nacht“ 1818 erstmals aufgeführt?',['Salzburg','Oberndorf bei Salzburg','Wien','München'],1],
+  ['Welcher Baum wird traditionell als Weihnachtsbaum verwendet?',['Birke','Buche','Fichte oder Tanne','Eiche'],2],
+  ['Wie heißt der 26. Dezember in Deutschland?',['Nikolaustag','Zweiter Weihnachtstag','Silvester','Dreikönigstag'],1],
+  ['Aus welchem Land stammt der Brauch des geschmückten Weihnachtsbaums, wie wir ihn heute kennen, maßgeblich?',['Deutschland','Australien','Brasilien','Ägypten'],0]
+ ],
+ senior: [
+  ['Wie viele Türchen hat ein klassischer Adventskalender?',['12','20','24','31'],2],
+  ['An welchem Datum ist Heiligabend?',['6. Dezember','24. Dezember','25. Dezember','31. Dezember'],1],
+  ['Wie heißt das bekannte Weihnachtsgebäck in Sternform mit Zimt?',['Zimtsterne','Berliner','Brezeln','Madeleines'],0],
+  ['Welcher Komponist schrieb das Weihnachtsoratorium?',['Mozart','Beethoven','Johann Sebastian Bach','Haydn'],2],
+  ['In welchem Jahr wurde „Stille Nacht“ erstmals aufgeführt?',['1818','1918','1789','1945'],0]
+ ]
+};
+const prizes = [1,3,5,10,15];
+let questions = [], index = 0, lives = 3, locked = false, playerName = '';
+const el = id => document.getElementById(id);
+const show = id => el(id).classList.remove('hidden');
+const hide = id => el(id).classList.add('hidden');
+
+function startGame() {
+ playerName = el('player').value.trim();
+ const ageText = el('age').value.trim();
+ const age = Number(ageText);
+ if (!playerName || !/^\d{1,3}$/.test(ageText) || !Number.isInteger(age) || age < 1 || age > 120) {
+  el('startError').textContent = 'Bitte gib deinen Namen und ein Alter zwischen 1 und 120 ein.';
+  if (!playerName) el('player').focus(); else el('age').focus();
+  return;
+ }
+ questions = age < 18 ? sets.child : age < 60 ? sets.adult : sets.senior;
+ index = 0; lives = 3; locked = false;
+ el('welcome').textContent = 'Viel Glück, ' + playerName + '!';
+ hide('start'); hide('end'); show('game');
+ renderQuestion();
+}
+
+function renderQuestion() {
+ locked = false;
+ el('lives').textContent = '❤️ '.repeat(lives).trim();
+ el('qcount').textContent = 'Frage ' + (index + 1) + ' von 5';
+ el('value').textContent = prizes[index] + ' €';
+ el('question').textContent = questions[index][0];
+ el('feedback').textContent = '';
+ hide('nextBtn');
+ el('ladder').replaceChildren();
+ prizes.forEach((prize, i) => {
+  const step = document.createElement('span');
+  step.className = 'step' + (i === index ? ' active' : '');
+  step.textContent = prize + ' €';
+  el('ladder').appendChild(step);
+ });
+ el('answers').replaceChildren();
+ questions[index][1].forEach((answer, i) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'answer';
+  const letter = document.createElement('span');
+  letter.textContent = String.fromCharCode(65 + i) + ':';
+  button.append(letter, document.createTextNode(' ' + answer));
+  button.addEventListener('click', () => chooseAnswer(i, button));
+  el('answers').appendChild(button);
+ });
+}
+
+function chooseAnswer(choice, button) {
+ if (locked) return;
+ locked = true;
+ const right = questions[index][2];
+ Array.from(el('answers').children).forEach((answerButton, i) => {
+  answerButton.disabled = true;
+  if (i === right) answerButton.classList.add('correct');
+ });
+ if (choice === right) {
+  button.classList.add('correct');
+  el('feedback').textContent = 'Richtig! Sehr gut! ✨';
+  if (index === 4) window.setTimeout(winGame, 700);
+  else show('nextBtn');
+ } else {
+  button.classList.add('wrong');
+  lives--;
+  el('lives').textContent = lives ? '❤️ '.repeat(lives).trim() : 'Keine Leben mehr';
+  el('feedback').textContent = 'Leider falsch! Die richtige Antwort ist markiert.';
+  if (lives === 0) window.setTimeout(finishGame, 900);
+  else show('nextBtn');
+ }
+}
+
+function nextQuestion() {
+ index++;
+ if (index < 5) renderQuestion();
+ else winGame();
+}
+function winGame() {
+ hide('game'); show('end'); show('prizeArea');
+ el('endTitle').textContent = '🎉 Unglaublich, ' + playerName + '!';
+ el('endText').textContent = 'Du hast alle fünf Fragen richtig beantwortet und den Jackpot geknackt!';
+}
+function finishGame() {
+ hide('game'); show('end'); hide('prizeArea');
+ el('endTitle').textContent = 'Oh nein, ' + playerName + '!';
+ el('endText').textContent = 'Deine drei Leben sind aufgebraucht. Du hast es bis zur ' + prizes[index] + '-Euro-Frage geschafft. Versuch es doch noch einmal!';
+}
+async function copyGiftCode() {
+ const code = el('giftCode').textContent.trim();
+ try {
+  if (navigator.clipboard && window.isSecureContext) {
+   await navigator.clipboard.writeText(code);
+  } else {
+   const helper = document.createElement('textarea');
+   helper.value = code;
+   helper.setAttribute('readonly', '');
+   helper.style.position = 'fixed';
+   helper.style.opacity = '0';
+   document.body.appendChild(helper);
+   helper.select();
+   document.execCommand('copy');
+   helper.remove();
+  }
+  el('copyFeedback').textContent = 'Code wurde kopiert!';
+ } catch (error) {
+  el('copyFeedback').textContent = 'Bitte markiere den Code und kopiere ihn manuell.';
+ }
+}
+
+el('startBtn').addEventListener('click', startGame);
+el('nextBtn').addEventListener('click', nextQuestion);
+el('againBtn').addEventListener('click', () => {
+ hide('end'); show('start'); el('startError').textContent = '';
+ el('player').focus();
+});
+el('copyBtn').addEventListener('click', copyGiftCode);
+
+// Enter in either field starts the game.
+['player','age'].forEach(id => el(id).addEventListener('keydown', event => {
+ if (event.key === 'Enter') startGame();
+}));
+</script></body></html>
